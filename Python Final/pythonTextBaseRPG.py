@@ -20,9 +20,10 @@ newLocation = True
 showMenu = True
 ##Initilize Player Stats
 playerLevel = 1
+playerMaxHealth = 100
 playerHealth = 100
 playerDamage = 10
-gold = 0
+gold = 5
 karma = 50
 xp = 0
 #Classes
@@ -41,6 +42,9 @@ mediumArmor = False
 WIZARD_STAFF = 15
 NOBLE_SWORD = 10
 ARCHERS_BOW = 5
+LIGHT_ARMOR = 20
+MEDIUM_ARMOR =30
+HEAVY_ARMOR = 40
 ##Initialize Areas
 inField = True
 inFarm = False
@@ -56,17 +60,19 @@ def levelUp():
     global playerLevel, playerHealth, playerDamage
 ##    print(f"level: {level}")
     playerLevel = playerLevel + 1
-    playerHealth = playerHealth + 15
+    playerHealth = playerMaxHealth + 15
     playerDamage = playerDamage + 3
-    print(f"+{playerLevel} lvl")
+    print(f"you are now level {playerLevel}!")
 ##initilize NPC
 gobbyGoblinAlive = True
 darkLordAlive = True
 darkKnightAlive = True
 ##Initilize NPC Health
 gobbyGoblinHealth = 5
-darkKnightHealth = 50
-darkLordHealth = 150
+darkKnightHealth = 200
+darkLordHealth = 500
+##Party
+gobbyInParty = False
 
 if showMenu:
     print("----------------------------")
@@ -97,6 +103,7 @@ Knight""")
             archersBow = True
             heavyArmor = True
             playerDamage = playerDamage + ARCHERS_BOW
+            playerMaxHealth = playerMaxHealth + HEAVY_ARMOR
             classless = False
             
         elif classSelection == 'wizard':
@@ -104,6 +111,7 @@ Knight""")
             wizardStaff = True
             lightArmor = True
             playerDamage = playerDamage + WIZARD_STAFF
+            playerMaxHealth = playerMaxHealth + LIGHT_ARMOR
             classless = False
 
         elif classSelection == 'knight':
@@ -111,6 +119,7 @@ Knight""")
             nobleSword = True
             mediumArmor = True
             playerDamage = playerDamage + NOBLE_SWORD
+            playerMaxHealth = playerMaxHealth + MEDIUM_ARMOR
             classless = False
         else:
             print("not a real class")
@@ -134,8 +143,10 @@ Knight""")
             print()
             
         elif inTown:
+            print("If you head north you will be outside the castle")
             print("You walk into the city, to the east is a dark alleyway")
             print("To the west is a lively tavern")
+            print("Going south goes back to the field")
             print()
             time.sleep(3)
             if darkKnightAlive:
@@ -175,26 +186,31 @@ Knight""")
     direction = input("what would you to do?: ").lower()
     
     if direction == "north":
-        
         inField = False
         inTown = True
         newLocation = True
+        
     elif direction == "east":
         inField = False
         inWoods = True
         newLocation = True
+        
     elif direction == "south":
         inField = False
         inCave = True
         newLocation = True
+        
     elif direction == "west":
         inField = False
         inFarm = True
         newLocation = True
+        
     elif direction == "q":
         quitGame = False
+        
     elif direction == "h":
         showMenu = True
+        
     elif direction == "i":
         print("----Inventory----")
         print("-----------------")
@@ -210,11 +226,27 @@ Knight""")
             print("Medium Armor")
         if heavyArmor:
             print("Heavy Armor")
+            
     elif direction == 'e':
         if inCave and gobbyGoblinAlive:
             print("Gobby: Hello I am gobby the goblin, do you have a gold coin I can borrow?")
+            talking = True
+            while talking == True:
+                direction = input("what would you to do?: ").lower()
+                if direction == 'y':
+                    print("Gobby: Thank you so much! I'll help you in battle :)" )
+                    gold = gold - 1
+                    gobbyInParty = True
+                    karma = karma + 5
+                    xp = xp + 15
+                    talking = False
+                if direction == 'n':
+                    print("Gobby: awwwwwww you have no coin for gobby :(")
+                    talking = False
+
         if inTown and darkKnightAlive:
             print("Dark Knight: Did you not hear me? GET OUT OF THE STREET!")
+
     elif direction == 'f':
         if inCave and gobbyGoblinAlive:
             while gobbyGoblinHealth > 0:
@@ -233,10 +265,12 @@ Knight""")
                 print(f"your health: {playerHealth}")
                 print(f"Gobby's health: {gobbyGoblinHealth}")
                 if gobbyGoblinHealth <= 0:
+                    gobbyGoblinAlive = False
                     print("Gobby was defeated! +3 Gold")
                     gold = gold + 3
                     karma = karma - 10
                     xp = xp + 20
+                    playerHealth = playerMaxHealth
                 if playerHealth <= 0:
                     print("You Die!")
                     quitGame = False
@@ -258,10 +292,12 @@ Knight""")
                 print(f"your health: {playerHealth}")
                 print(f"Dark Knight's health: {darkKnightHealth}")
                 if darkKnightHealth <= 0:
-                    print("Gobby was defeated! +3 Gold")
+                    darkKnightAlive = False
+                    print("Dark Knight was defeated! +3 Gold")
                     gold = gold + 3
-                    karma = karma - 10
-                    xp = xp + 20
+                    karma = karma + 10
+                    xp = xp + 60
+                    playerHealth = playerMaxHealth
                 if playerHealth <= 0:
                     print("You Die!")
                     quitGame = False
