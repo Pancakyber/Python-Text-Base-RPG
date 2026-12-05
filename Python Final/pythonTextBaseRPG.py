@@ -95,10 +95,10 @@ def describeLocation():
         print("You are in the goblin cave.")
         if gobbyGoblinAlive:
             print("A small goblin approaches you!")
-        print("North: field")
+        print("North: field | South: Goblin Throne Room")
     elif location == "woods":
         print("You are in the peaceful woods.")
-        print("West: field")
+        print("East: shop | West: field | South: cabin")
     elif location == "farm":
         print("You are at a small farm.")
         print("There is an old man sitting in a rocking chair on the porch of the farm")
@@ -113,6 +113,15 @@ def describeLocation():
     elif location == "castle":
         print("You are outside the castle.")
         print("South: town")
+    elif location == "shop":
+        print("You find a shop and enter a shop in the middle of the woods")
+        print("West: woods")
+    elif location == "goblin":
+        print("You head deeper in to the cave into the Goblin Throne Room")
+        print("North: cave")
+    elif location == "cabin":
+        print("You find a cabin in the woods")
+        print("North: woods")
     print()
 
 
@@ -131,7 +140,6 @@ def getDestination(current, direction):
 
     elif current == "town":
         if direction == "north":
-
             if darkKnightAlive:
                 print("The Dark Knight blocks your way!")
                 return current
@@ -146,11 +154,29 @@ def getDestination(current, direction):
     elif current == "cave":
         if direction == "north":
             return "field"
+        if direction == "south":
+            return "goblin"
 
     elif current == "woods":
         if direction == "west":
             return "field"
+        if direction == "east":
+            return "shop"
+        if direction == "south":
+            return "cabin"
+        
+    elif current == "shop":
+        if direction == "west":
+            return "woods"
 
+    elif current == "cabin":
+        if direction == "north":
+            return "woods"
+
+    elif current == "goblin":
+        if direction == "north":
+            return "cave"
+        
     elif current == "farm":
         if direction == "east":
             return "field"
