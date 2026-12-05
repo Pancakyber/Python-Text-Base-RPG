@@ -26,12 +26,16 @@ playerDamage = 10
 gold = 5
 karma = 50
 xp = 0
+talking = False
 #Classes
 classless = True
 archerClass = False
 wizardClass = False
 knightClass = False
 ##Initialize Items
+kingSword = False
+kingStaff = False
+kingBow = False
 wizardStaff = False
 nobleSword = False
 archersBow = False
@@ -39,6 +43,9 @@ heavyArmor = False
 lightArmor = False
 mediumArmor = False
 ##Item Stats (these are constants)
+KING_STAFF = 150
+KING_SWORD = 100
+KING_BOW = 50
 WIZARD_STAFF = 15
 NOBLE_SWORD = 10
 ARCHERS_BOW = 5
@@ -78,7 +85,7 @@ def describeLocation():
             print("The dark knight approaches you in the street")
             print("Dark Knight: Hault right there! You are not allowed to be outside today!")
             time.sleep(1)
-            print("Dark Knight: Today is the coronation of the Dark Lord Mobius!")
+            print("Dark Knight: Today is the 5th year of the Dark Lord Mobius's rule of Corak!")
             time.sleep(1)
             print("Dark Knight: Get out of the street right now!")
             print()
@@ -94,6 +101,8 @@ def describeLocation():
         print("West: field")
     elif location == "farm":
         print("You are at a small farm.")
+        print("There is an old man sitting in a rocking chair on the porch of the farm")
+        print("Perhaps he has some information")
         print("East: field")
     elif location == "tavern":
         print("You are in a lively tavern.")
@@ -165,12 +174,16 @@ def getDestination(current, direction):
 gobbyGoblinAlive = True
 darkLordAlive = True
 darkKnightAlive = True
+farmerAlive = True
+farmerNotMet = True
 ##Initilize NPC Health
 gobbyGoblinHealth = 5
 darkKnightHealth = 200
 darkLordHealth = 500
+farmerHealth = 50
 ##Party
 gobbyInParty = False
+
 
 if showMenu:
     print("----------------------------")
@@ -272,8 +285,65 @@ Knight""")
             print("Medium Armor")
         if heavyArmor:
             print("Heavy Armor")
+        if kingStaff:
+            print("King's Staff")
+        if kingBow:
+            print("King's Bow")
+        if kingSword:
+            print("King's Sword")
             
     elif action == 'e':
+        if location == "farm" and farmerAlive:
+            if farmerNotMet == True:
+                print("Farmer: Why hello adventurer, what is your name?")
+                print("*You tell him your name*")
+                print(f"{playerName}...What a nice name")
+                print("Would you like to hear a story?")
+                
+                talking = True
+                while talking == True:
+                    action = input("y/n: ").lower()
+                    if action == 'y':
+                        print("Farmer: Not too long ago this Corak was ruled by King Shadura")
+                        time.sleep(1)
+                        print("Farmer: The king was a fair and honest king, a king who would put his people first")
+                        time.sleep(1)
+                        print("Farmer: Sadly... that may have been his biggest weakness...")
+                        time.sleep(1)
+                        print("Farmer: When the Dark Lord Mobius appeared, he took a large sum of the city's population hostage")
+                        time.sleep(1)
+                        print("Farmer: The king had no choice but to surrender the castle and crown")
+                        time.sleep(1)
+                        print("Farmer: Even after the king surrendered, Mobius executed him...")
+                        time.sleep(1)
+                        print("Farmer: Today marks the 5th year since that day, Mobius will have the whole city clear the streets")
+                        time.sleep(1)
+                        print("Farmer: Thank you, for listening to my story")
+                        print("Farmer: I want you to have this")
+                        if archerClass == True:
+                            print("You have received the King's Bow")
+                            kingBow = True
+                            playerDamage = playerDamage + KING_BOW
+                        elif knightClass == True:
+                            print("You have received the King's Sword")
+                            kingSword = True
+                            playerDamage = playerDamage + KING_SWORD
+                        elif wizardClass == True:
+                            print("You have received the King's Staff")
+                            kingStaff = True
+                            playerDamage = playerDamage + KING_STAFF
+                            karma = karma + 10
+                        talking = False
+                        farmerNotMet = False
+                        break
+                    elif action == 'n':
+                        print("Farmer: Maybe another time...")
+                        talking = False
+                        break
+                    else:
+                        print("you can't do that")
+                        continue
+            
         if location == "cave" and gobbyGoblinAlive:
             print("Gobby: Hello I am gobby the goblin, do you have a gold coin I can borrow?")
             talking = True
@@ -286,14 +356,63 @@ Knight""")
                     karma = karma + 5
                     xp = xp + 15
                     talking = False
-                if action == 'n':
+                    break
+                elif action == 'n':
                     print("Gobby: awwwwwww you have no coin for gobby :(")
                     talking = False
-
+                    break
+                else:
+                    print("you can't do that")
+                    continue
+                    
         if location == "town" and darkKnightAlive:
             print("Dark Knight: Did you not hear me? GET OUT OF THE STREET!")
 
     elif action == 'f':
+        if location == "farm" and farmerAlive:
+            while farmerHealth > 0:
+                farmer_attack = random.randint(10,13)
+                
+                combat = input("Would you like to attack or heal? a/h: ")
+            
+                if combat == 'a':
+                    print("You attack the old farmer")
+                    farmerHealth = farmerHealth - playerDamage
+               
+                elif combat == 'h':
+                    print("you heal")
+                    playerHealth = playerHealth + 10
+                else:
+                    print("you can't do that")
+                    continue
+                playerHealth = playerHealth - farmer_attack
+                print(f"your health: {playerHealth}")
+                print(f"Farmer's health: {farmerHealth}")
+                if farmerHealth <= 0:
+                    farmerAlive = False
+                    print("Farmer was defeated! +3 Gold")
+                    print("You loot his house and find a legendary weapon")
+                    if archerClass == True:
+                        print("You found the King's Bow")
+                        kingBow = True
+                        playerDamage = playerDamage + KING_BOW
+                    elif knightClass == True:
+                        print("You found the King's Sword")
+                        kingSword = True
+                        playerDamage = playerDamage + KING_SWORD
+                    elif wizardClass == True:
+                        print("You found the King's Staff")
+                        kingStaff = True
+                        playerDamage = playerDamage + KING_STAFF
+                    gold = gold + 3
+                    karma = karma - 15
+                    xp = xp + 20
+                    playerHealth = playerMaxHealth
+                if playerHealth <= 0:
+                    print("You Die!")
+                    quitGame = False
+                    break
+                
         if location == "cave" and gobbyGoblinAlive:
             while gobbyGoblinHealth > 0:
                 goblin_attack = random.randint(1,3)
@@ -330,11 +449,9 @@ Knight""")
                 darkKnight_attack = random.randint(20,25)
                 
                 combat = input("Would you like to attack or heal? a/h: ")
-            ##each attack option hits the goblin
                 if combat == 'a':
                     print("You attack the Dark Knight")
-                    darkKnightHealth = darkKnightHealth - playerDamage
-            ##Heal option during combat    
+                    darkKnightHealth = darkKnightHealth - playerDamage  
                 elif combat == 'h':
                     print("you heal")
                     playerHealth = playerHealth + 10
