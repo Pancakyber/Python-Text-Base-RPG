@@ -93,34 +93,59 @@ def describeLocation():
     
     elif location == "cave":
         print("You are in the goblin cave.")
+        print("If you keep going south, you will reach the goblin throne room")
+        print("The goblin king is cruel but will be fair if you are willing to make a deal")
+        
         if gobbyGoblinAlive:
             print("A small goblin approaches you!")
+            print("It looks like he wants something...")
         print("North: field | South: Goblin Throne Room")
+        
     elif location == "woods":
         print("You are in the peaceful woods.")
+        print("There has been rumors of a powerful piece of armor that will be granted to anyone strong enough to beat the guardian")
         print("East: shop | West: field | South: cabin")
+        
     elif location == "farm":
         print("You are at a small farm.")
         print("There is an old man sitting in a rocking chair on the porch of the farm")
         print("Perhaps he has some information")
         print("East: field")
+        
     elif location == "tavern":
-        print("You are in a lively tavern.")
+        print("You enter the small tavern")
+        print("The tavern is full of people all drinking")
+        print("The mood is dismal, which is the opposite of what you expected")
         print("East: town")
+        
     elif location == "alley":
         print("You are in a dark alley.")
+        if shakirAlive:
+            print("*A dark figure approaches you*")
+            print("Dark Figure: Give me your money")
+
         print("West: town")
+        
     elif location == "castle":
         print("You are outside the castle.")
+        if zakirAlive:
+            print("Zakir: You cannot stop the Dark Lord!")
         print("South: town")
+        
     elif location == "shop":
         print("You find a shop and enter a shop in the middle of the woods")
         print("West: woods")
+        
     elif location == "goblin":
         print("You head deeper in to the cave into the Goblin Throne Room")
+        print("There is a pile of gold that almost reaches the ceiling")
+        
         print("North: cave")
+        
     elif location == "cabin":
         print("You find a cabin in the woods")
+        print("There is a man chopping wood beside the cabin")
+            
         print("North: woods")
     print()
 
@@ -197,18 +222,32 @@ def getDestination(current, direction):
     print("You can't go that way.")
     return current
 ##Initilize NPC
+batoAlive = True
+craneAlive = True
 gobbyGoblinAlive = True
+goblinKingAlive = True
 darkLordAlive = True
 darkKnightAlive = True
 farmerAlive = True
 farmerNotMet = True
+shakirAlive = True
+shopKeepAlive = True
+zakirAlive = True
+
 ##Initilize NPC Health
+batoHealth = 150
+craneHealth = 200
 gobbyGoblinHealth = 5
+goblinKingHealth = 250
 darkKnightHealth = 200
 darkLordHealth = 500
 farmerHealth = 50
+shakirHealth = 100
+zakirHealth = 100
+shopKeepHealth = 50
 ##Party
 gobbyInParty = False
+shakirInParty = False
 
 
 if showMenu:
@@ -222,7 +261,7 @@ if showMenu:
     print("south = south | e = interact")
     print("f = fight |                 ")
     print("----------------------------")
-    show_menu = False
+    
 
 
 ###############################
@@ -394,8 +433,118 @@ Knight""")
         if location == "town" and darkKnightAlive:
             print("Dark Knight: Did you not hear me? GET OUT OF THE STREET!")
 
+        if location == "alley" and shakirAlive:
+            if gold >= 50:
+                print("*You hand over 50 gold")
+                print("Dark Figure: That was easy!")
+                karma = karma + 10
+            else:
+                print("Dark Figure: Tis a pity you don't have what I need")
+                print("Dark Figure: Your head will do")
+                while shakirHealth > 0:
+                    shakir_attack = random.randint(12,16)
+
+                    combat = input("Would you like to attack or heal? a/h: ").lower()
+                    if combat == 'a':
+                        print("You attack the Dark Figure")
+                        shakirHealth = shakirHealth - playerDamage
+                    elif combat == 'h':
+                        print("you heal")
+                        playerHealth = playerHealth + 10
+                    else:
+                        print("you can't do that")
+                        continue
+                    playerHealth = playerHealth - shakir_attack
+                    print(f"your health: {playerHealth}")
+                    print(f"Dark Figure's health: {shakirHealth}")
+                    if shakirHealth <= 0:
+                        print("The Dark Figure falls to her knees")
+                        print("Dark Figure: Wait... please, have mercy!")
+                        print("*The Dark Figure removes her hood*")
+                        print("Shakir: My name is Shakir, I just need the money to get my brother's soul back")
+
+                        while True:
+                            choice = input("Would you like to spare or kill her? s/k: ").lower()
+                            if choice == 's':
+                                print("Shakir: Thank you... can I join you on your adventure, I want to save my brother")
+                                choice = input("Will she join your party? y/n: ").lower()
+                                if choice == 'y':
+                                    print("Shakir: Thank you.. you won't regret this!")
+                                    shakirInParty = True
+                                    break
+                                if choice == 'n':
+                                    print("Shakir: I see.. I will not get in your way")
+                                    karma = karma + 10
+                                    break
+                            elif choice == 'k':
+                                print("You finish off the Dark Figure and take her gold. +25 Gold")
+                                gold = gold + 25
+                                karma = karma - 10
+                                break
+                            else:
+                                print("you can't do that")
+                        
+
+                        shakirAlive = False
+                        xp = xp + 30
+                        playerHealth = playerMaxHealth
+                        break
+                
+
     elif action == 'f':
+        if location == "alley" and shakirAlive:
+            while shakirHealth > 0:
+                    shakir_attack = random.randint(12,16)
+
+                    combat = input("Would you like to attack or heal? a/h: ").lower()
+                    if combat == 'a':
+                        print("You attack the Dark Figure")
+                        shakirHealth = shakirHealth - playerDamage
+                    elif combat == 'h':
+                        print("you heal")
+                        playerHealth = playerHealth + 10
+                    else:
+                        print("you can't do that")
+                        continue
+                    playerHealth = playerHealth - shakir_attack
+                    print(f"your health: {playerHealth}")
+                    print(f"Dark Figure's health: {shakirHealth}")
+
+                    if shakirHealth <= 0:
+                        print("The Dark Figure falls to her knees")
+                        print("Dark Figure: Wait... please, have mercy!")
+                        print("*The Dark Figure removes her hood*")
+                        print("Shakir: My name is Shakir, I just need the money to get my brother's soul back")
+
+                        while True:
+                            choice = input("Would you like to spare or kill her? s/k: ").lower()
+                            if choice == 's':
+                                print("Shakir: Thank you... can I join you on your adventure, I want to save my brother")
+                                choice = input("Will she join your party? y/n: ").lower()
+                                if choice == 'y':
+                                    print("Shakir: Thank you.. you won't regret this!")
+                                    shakirInParty = True
+                                    break
+                                if choice == 'n':
+                                    print("Shakir: I see.. I will not get in your way")
+                                    karma = karma + 10
+                                    break
+                            elif choice == 'k':
+                                print("You finish off the Dark Figure and take her gold. +25 Gold")
+                                gold = gold + 25
+                                karma = karma - 10
+                                break
+                            else:
+                                print("you can't do that")
+                        
+
+                        shakirAlive = False
+                        xp = xp + 30
+                        playerHealth = playerMaxHealth
+                        break
+
         if location == "farm" and farmerAlive:
+            print("Farmer: But why.....")
             while farmerHealth > 0:
                 farmer_attack = random.randint(10,13)
                 
@@ -416,7 +565,7 @@ Knight""")
                 print(f"Farmer's health: {farmerHealth}")
                 if farmerHealth <= 0:
                     farmerAlive = False
-                    print("Farmer was defeated! +3 Gold")
+                    print("Farmer was defeated! +20 Gold")
                     print("You loot his house and find a legendary weapon")
                     if archerClass == True:
                         print("You found the King's Bow")
@@ -430,7 +579,7 @@ Knight""")
                         print("You found the King's Staff")
                         kingStaff = True
                         playerDamage = playerDamage + KING_STAFF
-                    gold = gold + 3
+                    gold = gold + 20
                     karma = karma - 15
                     xp = xp + 20
                     playerHealth = playerMaxHealth
@@ -490,8 +639,8 @@ Knight""")
                 print(f"Dark Knight's health: {darkKnightHealth}")
                 if darkKnightHealth <= 0:
                     darkKnightAlive = False
-                    print("Dark Knight was defeated! +3 Gold")
-                    gold = gold + 3
+                    print("Dark Knight was defeated! +30 Gold")
+                    gold = gold + 30
                     karma = karma + 10
                     xp = xp + 60
                     playerHealth = playerMaxHealth
