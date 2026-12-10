@@ -42,6 +42,7 @@ archersBow = False
 heavyArmor = False
 lightArmor = False
 mediumArmor = False
+arcaneArmor = False
 ##Item Stats (these are constants)
 KING_STAFF = 150
 KING_SWORD = 100
@@ -52,6 +53,7 @@ ARCHERS_BOW = 5
 LIGHT_ARMOR = 20
 MEDIUM_ARMOR =30
 HEAVY_ARMOR = 40
+ARCANE_ARMOR = 100
 ##Initialize Areas
 location = "field"
 #Initilize functions
@@ -65,7 +67,7 @@ def levelUp():
 def describeLocation():
     print()
     if location == "field":
-        print("You wake up in a field otside of a city name Corak")
+        
         print("The city lies to the north, but beware there are rumors that it is controlled by the dark lord.") 
         print("To the east lies the woods, it is full of peaceful creatures, it may hold a powerful item!")
         print("To the south is a cave where the goblin horde resides, they won't attack unless provoked!")
@@ -105,6 +107,8 @@ def describeLocation():
         print("You are in the peaceful woods.")
         print("There has been rumors of a powerful piece of armor that will be granted to anyone strong enough to beat the guardian")
         print("Looking south you see smoke rising above the trees")
+        if not arcaneArmor:
+            print("There appears to be a suit of armor embedded into a pile of rocks nearby")
         print("West: field | South: cabin")
         
     elif location == "farm":
@@ -311,6 +315,10 @@ Knight""")
 
         print(f"ah... so you are {playerName} the {classSelection}")
         print()
+        print("You wake up in a field otside of a city name Corak")
+    while xp >= playerLevel * 20:
+        xp = xp - playerLevel * 20
+        levelUp()
     if newLocation:
         describeLocation()
         newLocation = False
@@ -333,10 +341,6 @@ Knight""")
         quitGame = False
 
 
-    ##Check if xp is greater than the playerLevel multiplied by 20 if it is reset xp and call the levelUp function
-    if xp >= playerLevel * 20:
-        xp = xp - playerLevel * 20
-        levelUp()
         
         
     elif action == "h":
@@ -363,8 +367,41 @@ Knight""")
             print("King's Bow")
         if kingSword:
             print("King's Sword")
+        if arcaneArmor:
+            print("Arcane Armor")
             
     elif action == 'e':
+        if location == "woods" and batoAlive:
+            print("Bato, The Elder Guardian awakes from his slumber")
+            while batoHealth > 0:
+                bato_attack = random.randint(25,28)
+
+                combat = input("Would you like to attack or heal? a/h: ").lower()
+                if combat == 'a':
+                    print("You attack Bato")
+                    batoHealth = batoHealth - playerDamage
+                elif combat == 'h':
+                    print("you heal")
+                    playerHealth = playerHealth + 10
+                else:
+                    print("you can't do that")
+                    continue
+                playerHealth = playerHealth - bato_attack
+                print(f"your health: {playerHealth}")
+                print(f"Bato's health: {batoHealth}")
+                if batoHealth <= 0:
+                    print("Bato was defeated!")
+                    print("You have received Arcane Armor")
+                    batoAlive = False
+                    arcaneArmor = True
+                    playerHealth = playerHealth + ARCANE_ARMOR
+                    xp = xp + 60
+                    playerHealth = playerMaxHealth
+                    break
+                if playerHealth <= 0:
+                    print("You Die!")
+                    quitGame = False
+                    break
         if location == "farm" and farmerAlive:
             if farmerNotMet == True:
                 print("Farmer: Why hello adventurer, what is your name?")
@@ -416,7 +453,7 @@ Knight""")
                         print("you can't do that")
                         continue
             
-        if location == "cave" and gobbyGoblinAlive:
+        if location == "cave" and gobbyGoblinAlive and not gobbyInParty:
             print("Gobby: Hello I am gobby the goblin, do you have a gold coin I can borrow?")
             talking = True
             while talking == True:
@@ -425,6 +462,7 @@ Knight""")
                     print("Gobby: Thank you so much! I'll help you in battle :)" )
                     gold = gold - 1
                     gobbyInParty = True
+                    playerDamage = playerDamage + 2
                     karma = karma + 5
                     xp = xp + 15
                     talking = False
@@ -445,6 +483,7 @@ Knight""")
                 print("*You hand over 50 gold")
                 print("Dark Figure: That was easy!")
                 karma = karma + 10
+                gold = gold -50
             else:
                 print("Dark Figure: Tis a pity you don't have what I need")
                 print("Dark Figure: Your head will do")
@@ -479,6 +518,7 @@ Knight""")
                                     print("Shakir: Thank you.. you won't regret this!")
                                     shakirInParty = True
                                     karma = karma + 20
+                                    playerDamage = playerDamage + 12
                                     break
                                 if choice == 'n':
                                     print("Shakir: I see.. I will not get in your way")
@@ -623,6 +663,7 @@ Knight""")
                                 print("Crane: Very well!")
                                 craneInParty = True
                                 karma = karma + 20
+                                playerDamage = playerDamage + 22
                                 break
                             if choice == 'n':
                                 print("Crane: I see... leaving a defeated warrior with his head down")
@@ -677,6 +718,7 @@ Knight""")
                                 print("Shakir: Thank you.. you won't regret this!")
                                 shakirInParty = True
                                 karma = karma + 20
+                                playerDamage = playerDamage + 12
                                 break
                             if choice == 'n':
                                 print("Shakir: I see.. I will not get in your way")
@@ -807,6 +849,7 @@ Knight""")
                     break
 
         if location == "woods" and batoAlive:
+            print("Bato, The Elder Guardian awakes from his slumber")
             while batoHealth > 0:
                 bato_attack = random.randint(25,28)
 
@@ -825,7 +868,10 @@ Knight""")
                 print(f"Bato's health: {batoHealth}")
                 if batoHealth <= 0:
                     print("Bato was defeated!")
+                    print("You have received Arcane Armor")
                     batoAlive = False
+                    arcaneArmor = True
+                    playerHealth = playerHealth + ARCANE_ARMOR
                     xp = xp + 60
                     playerHealth = playerMaxHealth
                     break
@@ -859,11 +905,17 @@ Knight""")
                         if choice == 's':
                             print("You spare Zakir")
                             karma = karma + 10
+                            if shakirInParty:
+                                print("Shakir: Don't hurt him anymore, I think his soul came back!")
                             break
                         elif choice == 'k':
                             print("You finish off Zakir and take his gold. +40 Gold")
                             gold = gold + 40
                             karma = karma - 10
+                            if shakirInParty:
+                                print("Shakir: Why would you do that! He was already defeated!")
+                                print("Shakir: I'm leaving your party, don't talk to me again")
+                                shakirInPartyFalse
                             break
                         else:
                             print("you can't do that")
