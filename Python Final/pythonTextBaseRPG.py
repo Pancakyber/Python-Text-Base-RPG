@@ -5,7 +5,7 @@
 #                       #
 #Changelog: on github   # 
 #                       #
-#Version: Alpha 0.0.8   #
+#Version: Beta 0.1.0    #
 #########################
 ##Intilize Player Name and class
 print("Before the games starts, what is your name?")
@@ -17,7 +17,6 @@ import random
 ##Intialize Basic stuff
 quitGame = True
 newLocation = True
-showMenu = True
 ##Initilize Player Stats
 playerLevel = 1
 playerMaxHealth = 100
@@ -27,6 +26,7 @@ gold = 5
 karma = 50
 xp = 0
 talking = False
+heal = 25
 #Classes
 classless = True
 archerClass = False
@@ -57,11 +57,43 @@ ARCANE_ARMOR = 100
 ##Initialize Areas
 location = "field"
 #Initilize functions
+##Cool type writer effect
+def typeText(text, delay=0.03):
+    for letter in text:
+        print(letter, end="", flush=True)
+        time.sleep(delay)
+    print()
+def decideEnding():
+    if playerHealth > 0:
+        if karma >= 100:
+            ending = "Good Ending"
+            print(ending)
+        if karma >= 41 and karma <= 99:
+            ending = "Neutral Ending"
+            print("You have defeated The Dark Lord")
+            print("The throne lies empty, but you do not take it")
+            print("Everyone in the kingdom does not know what to make of you")
+            print(ending)
+        if karma <= 40:
+            ending = "Bad ending"
+            print("Lying before you is an empty throne")
+            print("You walk up to it and sit in it")
+            print("This is your kingdom now")
+            typeText("NO ONE CAN STOP YOU")
+            print(ending)
+    else:
+        ending = "You Died"
+        print(ending)
+    ending_file = open('ending.txt', 'a')     
+    ending_file.write(str(ending) + '\n')      
+							  
+    ending_file.close() 
+        
 def levelUp():
-    global playerLevel, playerHealth, playerDamage
+    global playerLevel, playerMaxHealth, playerDamage
 ##    print(f"level: {level}")
     playerLevel = playerLevel + 1
-    playerHealth = playerMaxHealth + 15
+    playerMaxHealth = playerMaxHealth + 15
     playerDamage = playerDamage + 3
     print(f"you are now level {playerLevel}!")
 def describeLocation():
@@ -82,7 +114,7 @@ def describeLocation():
         print("To the west is a lively tavern")
         print("Going south goes back to the field")
         print()
-        time.sleep(3)
+        
         if darkKnightAlive:
             print("The dark knight approaches you in the street")
             print("Dark Knight: Hault right there! You are not allowed to be outside today!")
@@ -121,6 +153,9 @@ def describeLocation():
         print("You enter the small tavern")
         print("The tavern is full of people all drinking")
         print("The mood is dismal, which is the opposite of what you expected")
+        if bjornAlive:
+            print("A tall hulking man comes up to you")
+        
         print("East: town")
         
     elif location == "alley":
@@ -221,9 +256,13 @@ def getDestination(current, direction):
             return "town"
 
     elif current == "castle":
+        
         if direction == "south":
             return "town"
         if direction == "north":
+            if zakirAlive:
+                print("Zakir blocks your way!")
+                return current
             return "darklord"
 
 
@@ -250,7 +289,7 @@ craneHealth = 200
 gobbyGoblinHealth = 5
 goblinKingHealth = 250
 darkKnightHealth = 200
-darkLordHealth = 500
+darkLordHealth = 600
 farmerHealth = 50
 shakirHealth = 100
 zakirHealth = 100
@@ -270,7 +309,7 @@ def showMenu():
     print("l = location | north = north")
     print("west = west | east = east   ")
     print("south = south | e = interact")
-    print("f = fight |                 ")
+    print("f = fight | stats = stats   ")
     print("----------------------------")
     
 
@@ -340,8 +379,9 @@ Knight""")
     elif action == "q":
         quitGame = False
 
-
-        
+    elif action == "stats":
+        print(f"Health: {playerHealth}")
+        print(f"Damage: {playerDamage}")
         
     elif action == "h":
         showMenu()
@@ -371,6 +411,37 @@ Knight""")
             print("Arcane Armor")
             
     elif action == 'e':
+        if location == "tavern" and bjornAlive:
+            print("Bjorn: Why hello stranger, welcome to Corak!")
+            print("*He smiles at you*")
+            print("Bjorn: Care for a drink?")
+            talking = True
+            while talking == True:
+                action = input("y/n: ").lower()
+                if action == 'y':
+                    print("Bjorn: Yeaaaaaaah")
+                    print("*He raises a pint*")
+                    time.sleep(1)
+                    typeText("*Some time passes*")
+                    print("So can I join your adventure?")
+                    action = input("y/n: ").lower()
+                    if action == 'y':
+                        typeText("OHHHHHH YEAHHHHHHH!")
+                        bjornInParty = True
+                        playerDamage = playerDamage + 20
+                        bjornAlive = False
+                        break
+                    if action == 'n':
+                        print("Oh well, if you need me I'll be here")
+                        break
+                    else:
+                        print("you can't do that")
+                if action == 'n':
+                    print("Bjorn: well ain't you a party pooper")
+                    typeText("*not like anybody was celebrating anyways*")
+                    break
+                else:
+                    print("you can't do that")
         if location == "woods" and batoAlive:
             print("Bato, The Elder Guardian awakes from his slumber")
             while batoHealth > 0:
@@ -382,7 +453,7 @@ Knight""")
                     batoHealth = batoHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -394,7 +465,7 @@ Knight""")
                     print("You have received Arcane Armor")
                     batoAlive = False
                     arcaneArmor = True
-                    playerHealth = playerHealth + ARCANE_ARMOR
+                    playerMaxHealth = playerMaxHealth + ARCANE_ARMOR
                     xp = xp + 60
                     playerHealth = playerMaxHealth
                     break
@@ -433,17 +504,19 @@ Knight""")
                             print("You have received the King's Bow")
                             kingBow = True
                             playerDamage = playerDamage + KING_BOW
+                            karma = karma + 10
                         elif knightClass == True:
                             print("You have received the King's Sword")
                             kingSword = True
                             playerDamage = playerDamage + KING_SWORD
+                            karma = karma + 10
                         elif wizardClass == True:
                             print("You have received the King's Staff")
                             kingStaff = True
                             playerDamage = playerDamage + KING_STAFF
                             karma = karma + 10
                         talking = False
-                        farmerNotMet = False
+                        farmerAlive = False
                         break
                     elif action == 'n':
                         print("Farmer: Maybe another time...")
@@ -453,23 +526,28 @@ Knight""")
                         print("you can't do that")
                         continue
             
-        if location == "cave" and gobbyGoblinAlive and not gobbyInParty:
+        if location == "cave" and gobbyGoblinAlive:
             print("Gobby: Hello I am gobby the goblin, do you have a gold coin I can borrow?")
             talking = True
             while talking == True:
                 action = input("what would you to do?: ").lower()
                 if action == 'y':
-                    print("Gobby: Thank you so much! I'll help you in battle :)" )
-                    gold = gold - 1
-                    gobbyInParty = True
-                    playerDamage = playerDamage + 2
-                    karma = karma + 5
-                    xp = xp + 15
-                    talking = False
-                    break
+                    if gold >= 5:
+                        print("Gobby: Thank you so much! I'll help you in battle :)" )
+                        gold = gold - 1
+                        gobbyInParty = True
+                        playerDamage = playerDamage + 2
+                        karma = karma + 5
+                        xp = xp + 15
+                        talking = False
+                        gobbyGoblinAlive = False
+                        break
+                    else:
+                        print("You don't have enough gold")
                 elif action == 'n':
                     print("Gobby: awwwwwww you have no coin for gobby :(")
                     talking = False
+                    gobbyGoblinAlive = False
                     break
                 else:
                     print("you can't do that")
@@ -496,7 +574,7 @@ Knight""")
                         shakirHealth = shakirHealth - playerDamage
                     elif combat == 'h':
                         print("you heal")
-                        playerHealth = playerHealth + 10
+                        playerHealth = min(playerHealth + heal, playerMaxHealth)
                     else:
                         print("you can't do that")
                         continue
@@ -508,7 +586,10 @@ Knight""")
                         print("Dark Figure: Wait... please, have mercy!")
                         print("*The Dark Figure removes her hood*")
                         print("Shakir: My name is Shakir, I just need the money to get my brother's soul back")
-
+                    if playerHealth <= 0:
+                        print("You Die!")
+                        quitGame = False
+                        break
                         while True:
                             choice = input("Would you like to spare or kill her? s/k: ").lower()
                             if choice == 's':
@@ -541,6 +622,8 @@ Knight""")
 
     elif action == 'f':
         if location == "tavern" and bjornAlive:
+            print("I knew you would be a party pooper")
+            print("*He lunges at you*")
             while bjornHealth > 0:
                 bjorn_attack = random.randint(14,18)
 
@@ -550,7 +633,7 @@ Knight""")
                     bjornHealth = bjornHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -564,6 +647,7 @@ Knight""")
                         choice = input("Would you like to spare or kill him? s/k: ").lower()
                         if choice == 's':
                             print("You spare Bjorn")
+                            print("Maybe you aren't a party pooper, but you best get outta of here")
                             karma = karma + 10
                             break
                         elif choice == 'k':
@@ -585,7 +669,7 @@ Knight""")
 
         if location == "goblin" and goblinKingAlive:
             while goblinKingHealth > 0:
-                goblingKing_attack = random.randint(20,23)
+                goblinKing_attack = random.randint(20,23)
 
                 combat = input("Would you like to attack or heal? a/h: ").lower()
                 if combat == 'a':
@@ -593,7 +677,7 @@ Knight""")
                     goblinKingHealth = goblinKingHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -640,7 +724,7 @@ Knight""")
                     craneHealth = craneHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -695,7 +779,7 @@ Knight""")
                     shakirHealth = shakirHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -755,7 +839,7 @@ Knight""")
 
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -799,7 +883,7 @@ Knight""")
             ##Heal option during combat
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -828,7 +912,7 @@ Knight""")
                     darkKnightHealth = darkKnightHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -859,7 +943,7 @@ Knight""")
                     batoHealth = batoHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -871,7 +955,7 @@ Knight""")
                     print("You have received Arcane Armor")
                     batoAlive = False
                     arcaneArmor = True
-                    playerHealth = playerHealth + ARCANE_ARMOR
+                    playerMaxHealth = playerMaxHealth + ARCANE_ARMOR
                     xp = xp + 60
                     playerHealth = playerMaxHealth
                     break
@@ -890,7 +974,7 @@ Knight""")
                     zakirHealth = zakirHealth - playerDamage
                 elif combat == 'h':
                     print("you heal")
-                    playerHealth = playerHealth + 10
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
                 else:
                     print("you can't do that")
                     continue
@@ -915,7 +999,8 @@ Knight""")
                             if shakirInParty:
                                 print("Shakir: Why would you do that! He was already defeated!")
                                 print("Shakir: I'm leaving your party, don't talk to me again")
-                                shakirInPartyFalse
+                                shakirInParty = False
+                                playerDamage = playerDamage - 12
                             break
                         else:
                             print("you can't do that")
@@ -928,3 +1013,37 @@ Knight""")
                     print("You Die!")
                     quitGame = False
                     break
+                
+        if location == "darklord" and darkLordAlive:
+            while darkLordHealth > 0:
+                darklord_attack = random.randint(25,32)
+
+                combat = input("Would you like to attack or heal? a/h: ").lower()
+                if combat == 'a':
+                    print("You attack The Dark Lord")
+                    darkLordHealth = darkLordHealth - playerDamage
+                elif combat == 'h':
+                    print("you heal")
+                    playerHealth = min(playerHealth + heal, playerMaxHealth)
+                else:
+                    print("you can't do that")
+                    continue
+                playerHealth = playerHealth - darklord_attack
+                print(f"your health: {playerHealth}")
+                print(f"The Dark Lord's health: {darkLordHealth}")
+                if darkLordHealth <= 0:
+                    print("The Dark Lord was defeated!")
+                    darkLordAlive = False
+                    xp = xp + 50
+                    playerHealth = playerMaxHealth
+                    decideEnding()
+                    quitGame = False
+                    break
+                if playerHealth <= 0:
+                    print("You Die!")
+                    quitGame = False
+                    decideEnding()
+                    break
+            
+    if playerHealth <= 0:
+        print("Hint: Try going to the farmer or the woods")
