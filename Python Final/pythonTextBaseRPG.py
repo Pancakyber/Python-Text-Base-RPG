@@ -67,6 +67,9 @@ def decideEnding():
     if playerHealth > 0:
         if karma >= 100:
             ending = "Good Ending"
+            print("Corak is back to being a peaceful land")
+            print("You assume the position of King with a majority of people vouching for you")
+            print("You will forever be known as the one who free Corak from the shackles of Mobius, The Dark Lord!")
             print(ending)
         if karma >= 41 and karma <= 99:
             ending = "Neutral Ending"
